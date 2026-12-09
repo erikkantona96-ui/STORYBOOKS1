@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Mimi dan Momo: Ayo Jaga Kebersihan Lingkungan!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #DBEAFE 0%, #DCFCE7 50%, #FEF9C3 100%);
+      min-height: 100vh;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Animasi Halaman & Karakter */
+    @keyframes pageTurn {
+      0% { opacity: 0; transform: scale(0.97) translateX(18px); }
+      100% { opacity: 1; transform: scale(1) translateX(0); }
+    }
+    .page-animate {
+      animation: pageTurn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .bob-slow {
+      animation: gentleBob 3s ease-in-out infinite;
+    }
+
+    @keyframes swayLeaf {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .sway {
+      transform-origin: bottom center;
+      animation: swayLeaf 4s ease-in-out infinite;
+    }
+
+    .btn-storybook {
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.22);
+    }
+    .btn-storybook:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 rgba(15, 23, 42, 0.25);
+    }
+    .btn-storybook:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.22);
+    }
+    .btn-storybook:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between min-h-screen p-2 sm:p-4 md:p-6">
+
+  <!-- BILAH NAVIGASI ATAS STORYBOOK -->
+  <header class="max-w-6xl w-full mx-auto bg-white/95 backdrop-blur-md border-4 border-emerald-400 rounded-3xl px-4 py-2.5 shadow-lg mb-3 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <button onclick="goToPage(0)" class="btn-storybook bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+        <span>🏠</span><span>Beranda</span>
+      </button>
+      <div class="hidden sm:flex items-center gap-2 bg-emerald-50 border-2 border-emerald-200 px-3 py-1.5 rounded-2xl">
+        <span class="text-base">📖</span>
+        <span class="font-display font-bold text-emerald-800 text-sm">Petualangan Mimi &amp; Momo</span>
+      </div>
+    </div>
+
+    <!-- Indikator Nomor Halaman -->
+    <div class="flex items-center gap-2 bg-amber-100 border-2 border-amber-300 px-4 py-1.5 rounded-2xl">
+      <span class="font-display font-bold text-amber-900 text-sm sm:text-base" id="page-indicator">Sampul Buku</span>
+    </div>
+
+    <!-- Kontrol Suara Narasi & Musik -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button onclick="readCurrentPage()" title="Bacakan Cerita Halaman Ini" class="btn-storybook bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer">
+        <span>🔊</span><span class="hidden md:inline">Bacakan</span>
+      </button>
+      <button onclick="toggleAutoVoice()" id="btn-auto-voice" title="Otomatis Baca Saat Ganti Halaman" class="btn-storybook bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+        <span id="auto-voice-icon">🗣️</span><span class="hidden lg:inline" id="auto-voice-text">Auto Baca: ON</span>
+      </button>
+      <button onclick="toggleMusic()" id="btn-music" title="Musik Latar Ceria" class="btn-storybook bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-2 rounded-2xl text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+        <span id="music-icon">🎵</span><span class="hidden md:inline">Musik</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BINGKAI UTAMA BUKU CERITA (ASPEK RASIO LANDSCAPE 16:9 RAMAH PROYEKTOR) -->
+  <main class="max-w-6xl w-full mx-auto flex-1 flex items-center justify-center my-1">
+    <div id="book-container" class="w-full bg-white rounded-[2rem] border-4 border-sky-400 shadow-2xl overflow-hidden page-animate">
+      <!-- Konten Halaman Dirender via JavaScript -->
+    </div>
+  </main>
+
+  <!-- BILAH KONTROL HALAMAN BAWAH -->
+  <footer class="max-w-6xl w-full mx-auto mt-3 flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md border-4 border-blue-300 rounded-3xl px-4 py-3 shadow-lg">
+    <button id="btn-prev" onclick="prevPage()" class="btn-storybook bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+      <span>⬅️</span><span>Sebelumnya</span>
+    </button>
+
+    <!-- Titik Navigasi Cepat Halaman 0 - 12 -->
+    <div id="page-dots" class="flex flex-wrap justify-center gap-1.5"></div>
+
+    <button id="btn-next" onclick="nextPage()" class="btn-storybook bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold px-5 py-2.5 rounded-2xl text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+      <span id="next-btn-label">Mulai Membaca</span><span>➡️</span>
+    </button>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT STORYBOOK (ILUSTRASI SVG, NARASI, AUDIO, DATA) -->
+  <!-- ========================================================= -->
+  <script>
+    /* ===========================================================
+       1. GENERATOR KARAKTER KONSISTEN (MIMI & MOMO ANAK SD SVG)
+       =========================================================== */
+    // Karakter 1: MIMI (Siswi SD berambut kuncir dua, pita merah muda, seragam putih-merah SD)
+    function drawMimi(x, y, scale = 1, mood = 'happy', flip = false) {
+      const transform = `translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`;
+      const mouthPath = mood === 'sad'
+        ? 'M -8 18 Q 0 11 8 18'
+        : (mood === 'talk' ? 'M -7 13 Q 0 23 7 13 Z' : 'M -9 13 Q 0 21 9 13');
+      const eyeBrow = mood === 'sad'
+        ? '<path d="M -21 -14 L -9 -18" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/><path d="M 21 -14 L 9 -18" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>'
+        : '';
+
+      return `
+        <g transform="${transform}">
+          <!-- Bayangan -->
+          <ellipse cx="0" cy="92" rx="30" ry="7" fill="rgba(15,23,42,0.18)" />
+          <!-- Rambut Belakang & Kuncir Dua -->
+          <circle cx="-34" cy="-12" r="14" fill="#334155" />
+          <circle cx="34" cy="-12" r="14" fill="#334155" />
+          <!-- Pita Merah Muda pada Kuncir (Ciri Khas Mimi) -->
+          <polygon points="-26,-18 -38,-25 -36,-11" fill="#F43F5E" stroke="#BE123C" stroke-width="1.5" />
+          <polygon points="26,-18 38,-25 36,-11" fill="#F43F5E" stroke="#BE123C" stroke-width="1.5" />
+          <!-- Kaki & Sepatu Hitam -->
+          <rect x="-13" y="68" width="8" height="18" rx="3" fill="#FED7AA" />
+          <rect x="5" y="68" width="8" height="18" rx="3" fill="#FED7AA" />
+          <rect x="-15" y="82" width="12" height="8" rx="4" fill="#1E293B" />
+          <rect x="3" y="82" width="12" height="8" rx="4" fill="#1E293B" />
+          <!-- Rok Merah SD -->
+          <polygon points="-20,52 20,52 26,72 -26,72" fill="#DC2626" stroke="#991B1B" stroke-width="2" stroke-linejoin="round" />
+          <!-- Kemeja Putih SD -->
+          <rect x="-20" y="26" width="40" height="28" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5" />
+          <!-- Kerah & Dasi Merah SD -->
+          <polygon points="-10,26 0,34 10,26" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" />
+          <polygon points="-3,32 3,32 5,48 0,52 -5,48" fill="#DC2626" />
+          <!-- Tangan -->
+          <rect x="-27" y="29" width="8" height="22" rx="4" transform="rotate(14 -27 29)" fill="#FED7AA" />
+          <rect x="19" y="29" width="8" height="22" rx="4" transform="rotate(-14 19 29)" fill="#FED7AA" />
+          <!-- Leher -->
+          <rect x="-6" y="18" width="12" height="10" rx="4" fill="#FED7AA" />
+          <!-- Kepala Anak SD -->
+          <circle cx="0" cy="-2" r="30" fill="#FED7AA" stroke="#FDBA74" stroke-width="2.5" />
+          <!-- Poni Rambut Rapi -->
+          <path d="M -30 -4 C -30 -36, 30 -36, 30 -4 C 20 -18, 8 -10, 0 -18 C -8 -10, -20 -18, -30 -4 Z" fill="#1E293B" />
+          ${eyeBrow}
+          <!-- Mata Ceria -->
+          <circle cx="-12" cy="-2" r="5" fill="#0F172A" />
+          <circle cx="-13.5" cy="-4" r="1.8" fill="#FFFFFF" />
+          <circle cx="12" cy="-2" r="5" fill="#0F172A" />
+          <circle cx="10.5" cy="-4" r="1.8" fill="#FFFFFF" />
+          <!-- Pipi Merona -->
+          <ellipse cx="-20" cy="7" rx="5" ry="3" fill="#FDA4AF" />
+          <ellipse cx="20" cy="7" rx="5" ry="3" fill="#FDA4AF" />
+          <!-- Hidung & Mulut -->
+          <path d="M -2 5 Q 0 7 2 5" stroke="#EA580C" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="${mouthPath}" stroke="#9A3412" stroke-width="2.5" fill="${mood === 'talk' ? '#FB7185' : 'none'}" stroke-linecap="round" />
+        </g>
+      `;
+    }
+
+    // Karakter 2: MOMO (Siswa SD laki-laki, topi merah SD, dasi merah, seragam putih-merah SD)
+    function drawMomo(x, y, scale = 1, mood = 'happy', flip = false) {
+      const transform = `translate(${x}, ${y}) scale(${flip ? -scale : scale}, ${scale})`;
+      const mouthPath = mood === 'sad'
+        ? 'M -8 19 Q 0 12 8 19'
+        : (mood === 'mischief' ? 'M -8 14 Q 2 20 10 11' : 'M -9 13 Q 0 22 9 13');
+
+      return `
+        <g transform="${transform}">
+          <!-- Bayangan -->
+          <ellipse cx="0" cy="92" rx="30" ry="7" fill="rgba(15,23,42,0.2)" />
+          <!-- Kaki & Sepatu Hitam -->
+          <rect x="-14" y="68" width="9" height="18" rx="3" fill="#FED7AA" />
+          <rect x="5" y="68" width="9" height="18" rx="3" fill="#FED7AA" />
+          <rect x="-16" y="82" width="13" height="8" rx="4" fill="#1E293B" />
+          <rect x="3" y="82" width="13" height="8" rx="4" fill="#1E293B" />
+          <!-- Celana Pendek Merah SD -->
+          <rect x="-21" y="52" width="42" height="20" rx="5" fill="#DC2626" stroke="#991B1B" stroke-width="2" />
+          <line x1="0" y1="60" x2="0" y2="72" stroke="#991B1B" stroke-width="2" />
+          <!-- Kemeja Putih SD -->
+          <rect x="-21" y="26" width="42" height="28" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2.5" />
+          <!-- Dasi Merah SD -->
+          <polygon points="-3,30 3,30 5,48 0,52 -5,48" fill="#DC2626" />
+          <!-- Tangan -->
+          <rect x="-28" y="29" width="8" height="22" rx="4" transform="rotate(15 -28 29)" fill="#FED7AA" />
+          <rect x="20" y="29" width="8" height="22" rx="4" transform="rotate(-15 20 29)" fill="#FED7AA" />
+          <!-- Leher -->
+          <rect x="-6" y="18" width="12" height="10" rx="4" fill="#FED7AA" />
+          <!-- Kepala Anak SD -->
+          <circle cx="0" cy="-2" r="30" fill="#FED7AA" stroke="#FDBA74" stroke-width="2.5" />
+          <!-- Rambut Pendek Anak Laki-laki -->
+          <path d="M -29 -6 C -28 -34, 28 -34, 29 -6 C 18 -16, -18 -16, -29 -6 Z" fill="#1E293B" />
+          <!-- Topi Merah SD (Ciri Khas Momo) -->
+          <path d="M -27 -14 C -25 -36, 25 -36, 27 -14 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2" />
+          <rect x="-28" y="-16" width="56" height="6" rx="3" fill="#B91C1C" />
+          <circle cx="0" cy="-23" r="4" fill="#FACC15" />
+          <!-- Mata Ceria -->
+          <circle cx="-12" cy="-1" r="5" fill="#0F172A" />
+          <circle cx="-13.5" cy="-3" r="1.8" fill="#FFFFFF" />
+          <circle cx="12" cy="-1" r="5" fill="#0F172A" />
+          <circle cx="10.5" cy="-3" r="1.8" fill="#FFFFFF" />
+          <!-- Hidung & Mulut -->
+          <path d="M -2 5 Q 0 7 2 5" stroke="#EA580C" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="${mouthPath}" stroke="#9A3412" stroke-width="2.5" fill="none" stroke-linecap="round" />
+        </g>
+      `;
+    }
+
+    // Latar Taman Desa Indah (Reusable SVG Backdrop)
+    function drawParkBackdrop(isClean = true) {
+      return `
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38BDF8" />
+            <stop offset="100%" stop-color="#BAE6FD" />
+          </linearGradient>
+          <linearGradient id="grassGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${isClean ? '#4ADE80' : '#A3E635'}" />
+            <stop offset="100%" stop-color="${isClean ? '#16A34A' : '#65A30D'}" />
+          </linearGradient>
+        </defs>
+        <!-- Langit & Matahari -->
+        <rect width="640" height="360" fill="url(#skyGrad)" />
+        <circle cx="565" cy="58" r="34" fill="#FDE047" />
+        <circle cx="565" cy="58" r="44" fill="rgba(253,224,71,0.3)" />
+        <!-- Awan Putih -->
+        <g fill="#FFFFFF" opacity="0.9">
+          <circle cx="110" cy="62" r="22"/><circle cx="135" cy="56" r="28"/><circle cx="162" cy="64" r="20"/>
+          <circle cx="360" cy="48" r="18"/><circle cx="382" cy="44" r="24"/><circle cx="405" cy="50" r="18"/>
+        </g>
+        <!-- Bukit Jauh -->
+        <path d="M 0 235 Q 160 155 340 225 Q 490 165 640 220 L 640 360 L 0 360 Z" fill="#86EFAC" />
+        <!-- Padang Rumput -->
+        <rect x="0" y="220" width="640" height="140" fill="url(#grassGrad)" />
+        <!-- Pohon Rindang Kiri -->
+        <rect x="52" y="140" width="22" height="95" rx="6" fill="#92400E" />
+        <circle cx="63" cy="122" r="46" fill="#22C55E" />
+        <circle cx="36" cy="142" r="32" fill="#16A34A" />
+        <circle cx="90" cy="142" r="32" fill="#15803D" />
+        <!-- Bunga-bunga Taman -->
+        ${isClean ? `
+          <g>
+            <circle cx="130" cy="295" r="7" fill="#F43F5E"/><circle cx="130" cy="295" r="3" fill="#FACC15"/>
+            <circle cx="515" cy="285" r="7" fill="#EC4899"/><circle cx="515" cy="285" r="3" fill="#FACC15"/>
+            <circle cx="555" cy="312" r="7" fill="#A855F7"/><circle cx="555" cy="312" r="3" fill="#FACC15"/>
+            <!-- Kupu-kupu -->
+            <g transform="translate(220, 125)" class="bob-slow">
+              <ellipse cx="-6" cy="-4" rx="7" ry="5" fill="#FACC15" stroke="#CA8A04"/>
+              <ellipse cx="6" cy="-4" rx="7" ry="5" fill="#FACC15" stroke="#CA8A04"/>
+              <rect x="-1.5" y="-8" width="3" height="12" rx="1.5" fill="#1E293B"/>
+            </g>
+          </g>
+        ` : ''}
+      `;
+    }
+
+    /* ===========================================================
+       2. DATA LENGKAP 13 SLIDE (SAMPUL + HALAMAN 1 S.D. 12)
+       =========================================================== */
+    const STORY_PAGES = [
+      // SAMPUL (Index 0)
+      {
+        isCover: true,
+        badge: 'BUKU CERITA BERGAMBAR DIGITAL • PENDIDIKAN KARAKTER SD',
+        title: 'PETUALANGAN MIMI DAN MOMO',
+        subtitle: 'AYO JAGA KEBERSIHAN LINGKUNGAN!',
+        narration: 'Petualangan Mimi dan Momo: Ayo Jaga Kebersihan Lingkungan! Karya Erik Kantona, S.Pd., UPTD SDN 2 Sukamarga. Klik tombol Mulai Membaca untuk memulai cerita!',
+        moral: 'Pendidikan Karakter Peduli Lingkungan • Untuk Siswa Sekolah Dasar',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Rumah Desa Kecil di Kejauhan -->
+            <rect x="440" y="175" width="76" height="52" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+            <polygon points="432,175 478,142 524,175" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+            <rect x="468" y="198" width="18" height="29" fill="#92400E"/>
+            <!-- Mimi & Momo Tersenyum Ceria di Sampul -->
+            ${drawMimi(245, 222, 1.15, 'happy', false)}
+            ${drawMomo(395, 222, 1.15, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 1
+      {
+        pageNo: 1,
+        title: 'Halaman 1: Taman Desa yang Asri',
+        narration: 'Halaman satu. Taman Desa yang Asri. Di sebuah desa yang hijau dan asri, hiduplah dua sahabat siswa Sekolah Dasar bernama Mimi dan Momo. Mimi memakai pita merah muda yang cantik, sedangkan Momo memakai topi merah kebanggaannya. Hari ini mereka bersiap berpetualang di taman desa yang penuh bunga.',
+        text: 'Di sebuah desa yang hijau dan asri, hiduplah dua sahabat siswa SD bernama <strong>Mimi</strong> dan <strong>Momo</strong>. Mimi memakai pita merah muda yang cantik, sedangkan Momo memakai topi merah kesayangannya. Pagi ini, mereka berjalan-jalan riang di taman desa yang penuh bunga dan kupu-kupu.',
+        dialog: '👧 Mimi: "Wah, segarnya udara pagi ini, Momo! Bunganya mekar indah sekali!"',
+        moral: 'Nilai Karakter: Mensyukuri keindahan alam dan lingkungan yang bersih.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            ${drawMimi(240, 220, 1.1, 'talk', false)}
+            ${drawMomo(395, 220, 1.1, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 2
+      {
+        pageNo: 2,
+        title: 'Halaman 2: Desa yang Indah',
+        narration: 'Halaman dua. Desa yang Indah. Desa tempat tinggal Mimi dan Momo sangat bersih dan sehat. Ada sungai berair jernih, pepohonan rindang, dan rumah-rumah warga yang tertata rapi. Mimi sangat menyukai lingkungan yang bersih karena membuat semua makhluk hidup sehat dan bahagia.',
+        text: 'Desa tempat tinggal Mimi dan Momo sangat bersih dan sehat. Ada sungai kecil berair jernih, pepohonan hijau yang rindang, dan rumah-rumah warga yang tertata rapi. Mimi selalu menjaga agar desa mereka tetap nyaman ditinggali.',
+        dialog: '👧 Mimi: "Lihat sungai kita, Momo! Airnya jernih dan ikan-ikan berenang dengan gembira."',
+        moral: 'Nilai Karakter: Cinta kebersihan dan kesehatan lingkungan sekitar.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Sungai Biru Jernih -->
+            <path d="M 0 285 Q 200 265 380 300 T 640 290 L 640 360 L 0 360 Z" fill="#38BDF8" />
+            <path d="M 80 315 Q 150 308 210 318" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 420 325 Q 490 318 550 328" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round"/>
+            ${drawMimi(230, 195, 1.0, 'happy', false)}
+            ${drawMomo(365, 195, 1.0, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 3
+      {
+        pageNo: 3,
+        title: 'Halaman 3: Kebiasaan Buruk Momo',
+        narration: 'Halaman tiga. Kebiasaan Buruk Momo. Momo adalah anak yang aktif dan ceria, tetapi ia belum mengerti pentingnya menjaga kebersihan. Selesai makan camilan ringan di taman, Momo membuang bungkus plastiknya begitu saja ke rumput! Padahal di dekat situ ada tempat sampah.',
+        text: 'Momo adalah anak SD yang aktif dan ceria, tetapi ia belum memahami pentingnya menjaga kebersihan. Selesai makan camilan ringan di taman, Momo membuang bungkus plastiknya sembarangan ke atas rumput! Sampah pun mulai berserakan di sekitar bangku taman.',
+        dialog: '👦 Momo: "Nyam nyam, camilannya enak! Ah, bungkusnya kuletakkan di sini saja deh!"',
+        moral: 'Nilai Karakter: Menyadari bahwa membuang sampah sembarangan adalah perbuatan yang tidak baik.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(false)}
+            <!-- Bangku Taman -->
+            <rect x="145" y="235" width="120" height="14" rx="4" fill="#B45309"/>
+            <rect x="155" y="249" width="10" height="32" fill="#78350F"/>
+            <rect x="245" y="249" width="10" height="32" fill="#78350F"/>
+            <!-- Sampah Berserakan -->
+            <polygon points="390,305 425,298 432,318 395,322" fill="#F43F5E" stroke="#9F1239" stroke-width="1.5"/>
+            <rect x="455" y="308" width="28" height="13" rx="5" transform="rotate(-18 455 308)" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="340,318 365,312 372,326 345,328" fill="#FACC15" stroke="#CA8A04" stroke-width="1.5"/>
+            ${drawMomo(310, 214, 1.15, 'mischief', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 4
+      {
+        pageNo: 4,
+        title: 'Halaman 4: Mimi Merasa Bersedih',
+        narration: 'Halaman empat. Mimi Merasa Bersedih. Tidak lama kemudian, Mimi datang dan melihat taman yang tadinya indah kini menjadi kotor oleh sampah plastik. Mimi merasa sedih dan segera menunjukkan sampah yang berserakan itu kepada Momo.',
+        text: 'Tidak lama kemudian, Mimi datang ke taman. Mimi sangat sedih melihat rumput hijau yang indah kini kotor oleh bungkus plastik dan botol bekas. Mimi pun menunjuk sampah-sampah itu agar Momo melihat akibat perbuatannya.',
+        dialog: '👧 Mimi: "Ya ampun, Momo! Lihatlah taman kita jadi kotor dan tidak nyaman karena sampah ini."',
+        moral: 'Nilai Karakter: Kepekaan dan kepedulian terhadap lingkungan yang kotor.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(false)}
+            <!-- Sampah di Tanah -->
+            <polygon points="310,312 345,305 352,325 315,329" fill="#F43F5E" stroke="#9F1239" stroke-width="1.5"/>
+            <rect x="370" y="314" width="28" height="13" rx="5" transform="rotate(-15 370 314)" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+            <!-- Lalat kecil -->
+            <circle cx="332" cy="292" r="2.5" fill="#1E293B"/>
+            <circle cx="385" cy="296" r="2.5" fill="#1E293B"/>
+            ${drawMimi(220, 218, 1.1, 'sad', false)}
+            ${drawMomo(445, 218, 1.1, 'sad', true)}
+          </svg>
+        `
+      },
+      // HALAMAN 5
+      {
+        pageNo: 5,
+        title: 'Halaman 5: Nasihat Bijak dari Mimi',
+        narration: 'Halaman lima. Nasihat Bijak dari Mimi. Mimi berkata kepada Momo dengan lembut: Momo, lingkungan yang bersih membuat kita sehat dan nyaman. Kita harus selalu membuang sampah pada tempatnya. Momo mendengarkan dengan sungguh-sungguh dan menyadari kesalahannya.',
+        text: 'Mimi mendekati Momo dan memberikan nasihat dengan lembut. Ia menjelaskan bahwa sampah yang berserakan bisa mengundang lalat dan membawa kuman penyakit. Momo menunduk malu dan menyadari bahwa perbuatannya salah.',
+        dialog: '👧 Mimi: "Momo, lingkungan yang bersih membuat kita sehat dan nyaman. Kita harus membuang sampah pada tempatnya."<br/>👦 Momo: "Maafkan aku, Mimi. Aku baru sadar kalau perbuatanku membuat taman jadi kotor."',
+        moral: 'Nilai Karakter: Saling mengingatkan dalam kebaikan dan berani mengakui kesalahan.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(false)}
+            <!-- Gelembung Hati / Persahabatan -->
+            <path d="M 320 135 C 320 122 300 122 300 137 C 300 148 320 158 320 158 C 320 158 340 148 340 137 C 340 122 320 122 320 135 Z" fill="#FB7185" class="bob-slow"/>
+            ${drawMimi(245, 218, 1.12, 'talk', false)}
+            ${drawMomo(395, 218, 1.12, 'sad', true)}
+          </svg>
+        `
+      },
+      // HALAMAN 6
+      {
+        pageNo: 6,
+        title: 'Halaman 6: Ayo Memungut Sampah Bersama!',
+        narration: 'Halaman enam. Ayo Memungut Sampah Bersama! Momo berjanji tidak akan membuang sampah sembarangan lagi. Mimi dan Momo lalu bekerja sama memunguti semua sampah di taman dan memasukkannya ke tempat sampah dengan penuh semangat.',
+        text: 'Momo berjanji tidak akan mengulangi kebiasaannya lagi. Dengan gembira, Mimi dan Momo bekerja sama memunguti bungkus makanan, kertas, dan botol plastik yang berserakan, lalu memasukkannya ke dalam tempat sampah.',
+        dialog: '👦 Momo: "Ayo kita bersihkan semua sampah ini sampai taman kembali kinclong!"<br/>👧 Mimi: "Semangat, Momo! Kalau dikerjakan bersama, pasti cepat selesai!"',
+        moral: 'Nilai Karakter: Tanggung jawab dan kerja sama membersihkan lingkungan.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Tempat Sampah di Tengah -->
+            <rect x="295" y="235" width="50" height="65" rx="6" fill="#16A34A" stroke="#14532D" stroke-width="3"/>
+            <rect x="290" y="227" width="60" height="10" rx="4" fill="#22C55E" stroke="#14532D" stroke-width="2.5"/>
+            <text x="320" y="272" text-anchor="middle" fill="#FFFFFF" font-size="18">♻️</text>
+            ${drawMimi(210, 218, 1.08, 'happy', false)}
+            ${drawMomo(430, 218, 1.08, 'happy', true)}
+          </svg>
+        `
+      },
+      // HALAMAN 7
+      {
+        pageNo: 7,
+        title: 'Halaman 7: Mengenal Tiga Jenis Tempat Sampah',
+        narration: 'Halaman tujuh. Mengenal Tiga Jenis Tempat Sampah. Mimi mengajarkan Momo cara memilah sampah sesuai jenisnya. Tempat sampah hijau untuk sampah organik seperti daun kering dan kulit buah. Tempat sampah kuning untuk sampah anorganik seperti plastik dan kaleng. Tempat sampah biru untuk sampah kertas dan kardus yang dapat didaur ulang.',
+        text: 'Mimi mengajarkan Momo mengenal pemilahan sampah agar mudah diolah kembali:<br/>• <strong>Tempat Sampah Hijau (Organik):</strong> Daun kering, sisa makanan, dan kulit buah.<br/>• <strong>Tempat Sampah Kuning (Anorganik):</strong> Botol plastik, kaleng, dan bungkus camilan.<br/>• <strong>Tempat Sampah Biru (Daur Ulang):</strong> Kertas bekas, koran, dan kardus.',
+        dialog: '👦 Momo: "Oh, aku paham! Kulit pisang masuk tong hijau, botol plastik masuk tong kuning, dan kardus masuk tong biru!"',
+        moral: 'Nilai Karakter: Disiplin memilah sampah organik, anorganik, dan daur ulang.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- 3 Tong Sampah Terpisah -->
+            <!-- Hijau Organik -->
+            <rect x="255" y="220" width="56" height="78" rx="8" fill="#16A34A" stroke="#14532D" stroke-width="2.5"/>
+            <rect x="250" y="210" width="66" height="12" rx="5" fill="#22C55E" stroke="#14532D" stroke-width="2"/>
+            <text x="283" y="255" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="10">ORGANIK</text>
+            <text x="283" y="275" text-anchor="middle" font-size="16">🍌🍂</text>
+
+            <!-- Kuning Anorganik -->
+            <rect x="330" y="220" width="56" height="78" rx="8" fill="#EAB308" stroke="#854D0E" stroke-width="2.5"/>
+            <rect x="325" y="210" width="66" height="12" rx="5" fill="#FACC15" stroke="#854D0E" stroke-width="2"/>
+            <text x="358" y="255" text-anchor="middle" fill="#1E293B" font-weight="bold" font-size="9">ANORGANIK</text>
+            <text x="358" y="275" text-anchor="middle" font-size="16">🧴🥫</text>
+
+            <!-- Biru Daur Ulang -->
+            <rect x="405" y="220" width="56" height="78" rx="8" fill="#2563EB" stroke="#1E3A8A" stroke-width="2.5"/>
+            <rect x="400" y="210" width="66" height="12" rx="5" fill="#3B82F6" stroke="#1E3A8A" stroke-width="2"/>
+            <text x="433" y="255" text-anchor="middle" fill="#FFFFFF" font-weight="bold" font-size="9">DAUR ULANG</text>
+            <text x="433" y="275" text-anchor="middle" font-size="16">📦📰</text>
+
+            ${drawMimi(140, 218, 1.0, 'talk', false)}
+            ${drawMomo(545, 218, 1.0, 'happy', true)}
+          </svg>
+        `
+      },
+      // HALAMAN 8
+      {
+        pageNo: 8,
+        title: 'Halaman 8: Menjaga Kebersihan Sungai',
+        narration: 'Halaman delapan. Menjaga Kebersihan Sungai. Saat berjalan di tepi sungai desa, Mimi dan Momo melihat beberapa sampah plastik tersangkut di pinggir air. Mereka segera membersihkannya dan mengajak warga desa untuk tidak membuang sampah ke sungai agar air tetap bersih dan tidak banjir.',
+        text: 'Saat berjalan di tepi sungai desa, Mimi dan Momo melihat ada plastik menyangkut di pinggir aliran air. Mereka segera mengangkat sampah itu menggunakan serokan dan mengajak warga sekitar agar selalu menjaga kebersihan sungai.',
+        dialog: '👧 Mimi &amp; 👦 Momo: "Ayo jaga sungai kita tetap jernih! Jangan buang sampah ke air supaya tidak banjir!"',
+        moral: 'Nilai Karakter: Peduli kelestarian air dan mencegah pencemaran sungai.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Sungai Bersih -->
+            <path d="M 0 280 Q 180 262 360 292 T 640 282 L 640 360 L 0 360 Z" fill="#0EA5E9" />
+            <path d="M 110 315 Q 170 308 230 318" stroke="#E0F2FE" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 380 322 Q 450 314 520 325" stroke="#E0F2FE" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <!-- Papan Imbauan di Tepi Sungai -->
+            <rect x="485" y="195" width="95" height="46" rx="6" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5"/>
+            <rect x="528" y="241" width="9" height="42" fill="#92400E"/>
+            <text x="532" y="215" text-anchor="middle" font-weight="bold" font-size="9" fill="#1E293B">JAGA SUNGAI</text>
+            <text x="532" y="230" text-anchor="middle" font-weight="bold" font-size="9" fill="#15803D">TETAP BERSIH!</text>
+
+            ${drawMimi(210, 192, 1.0, 'talk', false)}
+            ${drawMomo(340, 192, 1.0, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 9
+      {
+        pageNo: 9,
+        title: 'Halaman 9: Kerja Bakti Bersama Teman-Teman',
+        narration: 'Halaman sembilan. Kerja Bakti Bersama Teman-Teman. Pada hari Minggu pagi, Mimi dan Momo mengajak teman-teman sekolah mereka di desa untuk melakukan kerja bakti. Ada yang menyapu halaman, merapikan tanaman bunga, dan mengumpulkan daun kering. Suasana gotong royong terasa sangat menyenangkan!',
+        text: 'Pada hari Minggu pagi, Mimi dan Momo mengajak teman-teman sekolah di desa melakukan kerja bakti. Ada yang menyapu jalan taman, merapikan tanaman bunga, dan mengumpulkan daun kering. Suasana gotong royong terasa sangat ceria dan penuh kekompakan!',
+        dialog: '👧 Mimi: "Wah, seru sekali kerja bakti hari ini! Semua bekerja sama dengan gembira."',
+        moral: 'Nilai Karakter: Gotong royong dan kebersamaan dalam menjaga lingkungan.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Teman Anak SD Membantu -->
+            <g transform="translate(505, 222) scale(0.95)">
+              <ellipse cx="0" cy="90" rx="26" ry="6" fill="rgba(15,23,42,0.18)"/>
+              <rect x="-12" y="66" width="8" height="18" rx="3" fill="#FED7AA"/>
+              <rect x="4" y="66" width="8" height="18" rx="3" fill="#FED7AA"/>
+              <rect x="-18" y="50" width="36" height="18" rx="4" fill="#DC2626"/>
+              <rect x="-18" y="26" width="36" height="26" rx="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+              <circle cx="0" cy="-2" r="27" fill="#FED7AA" stroke="#FDBA74" stroke-width="2"/>
+              <path d="M -26 -6 C -24 -32, 24 -32, 26 -6 Z" fill="#1E293B"/>
+              <circle cx="-10" cy="-2" r="4.5" fill="#0F172A"/>
+              <circle cx="10" cy="-2" r="4.5" fill="#0F172A"/>
+              <path d="M -7 12 Q 0 19 7 12" stroke="#9A3412" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </g>
+            <!-- Sapu Lidi di Tangan Mimi -->
+            <line x1="215" y1="220" x2="175" y2="295" stroke="#92400E" stroke-width="5" stroke-linecap="round"/>
+            <polygon points="168,290 185,294 176,315 158,308" fill="#F59E0B"/>
+            ${drawMimi(235, 218, 1.05, 'happy', false)}
+            ${drawMomo(370, 218, 1.05, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 10
+      {
+        pageNo: 10,
+        title: 'Halaman 10: Lingkungan Kembali Indah',
+        narration: 'Halaman sepuluh. Lingkungan Kembali Indah. Setelah bekerja sama membersihkan desa, taman kembali bersih, rumput tampak hijau segar, bunga-bunga bermekaran, dan kupu-kupu menari riang. Mimi dan Momo merasa sangat bahagia melihat hasil kerja keras mereka.',
+        text: 'Setelah bekerja sama membersihkan seluruh sudut desa, taman kembali bersih dan asri! Rumput tampak hijau segar, bunga-bunga bermekaran warna-warni, dan kupu-kupu menari riang. Mimi dan Momo tersenyum bangga melihat lingkungan yang indah.',
+        dialog: '👦 Momo: "Lihat, Mimi! Taman desa kita sekarang bersih dan cantik sekali seperti lukisan!"',
+        moral: 'Nilai Karakter: Merasakan manfaat langsung dari lingkungan yang bersih dan sehat.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Pelangi Ceria di Langit -->
+            <path d="M 140 220 A 180 150 0 0 1 500 220" fill="none" stroke="#F43F5E" stroke-width="6" opacity="0.55"/>
+            <path d="M 146 220 A 174 144 0 0 1 494 220" fill="none" stroke="#FACC15" stroke-width="6" opacity="0.55"/>
+            <path d="M 152 220 A 168 138 0 0 1 488 220" fill="none" stroke="#22C55E" stroke-width="6" opacity="0.55"/>
+            <path d="M 158 220 A 162 132 0 0 1 482 220" fill="none" stroke="#3B82F6" stroke-width="6" opacity="0.55"/>
+            ${drawMimi(250, 218, 1.12, 'happy', false)}
+            ${drawMomo(390, 218, 1.12, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 11
+      {
+        pageNo: 11,
+        title: 'Halaman 11: Momo Berubah Menjadi Rajin',
+        narration: 'Halaman sebelas. Momo Berubah Menjadi Rajin. Sejak hari itu, Momo benar-benar berubah. Ia tidak pernah lagi membuang sampah sembarangan. Bahkan, Momo rajin mengingatkan teman-temannya di sekolah untuk selalu menjaga kebersihan. Mimi merasa sangat bangga kepada sahabatnya.',
+        text: 'Sejak hari itu, Momo benar-benar berubah menjadi anak SD yang rajin dan peduli lingkungan. Ia selalu membuang sampah pada tempatnya dan aktif mengingatkan teman-temannya di sekolah agar ikut menjaga kebersihan. Mimi merasa sangat bangga kepada sahabatnya.',
+        dialog: '👧 Mimi: "Aku bangga padamu, Momo! Sekarang kamu menjadi pahlawan kebersihan sekolah dan desa!"<br/>👦 Momo: "Terima kasih, Mimi! Menjaga kebersihan ternyata membuat hati kita senang!"',
+        moral: 'Nilai Karakter: Pembiasaan perilaku baik secara konsisten dan menjadi teladan.',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            <!-- Bintang Penghargaan di Atas Momo -->
+            <polygon points="395,105 402,122 420,124 406,136 410,154 395,144 380,154 384,136 370,124 388,122" fill="#FACC15" stroke="#CA8A04" stroke-width="2" class="bob-slow"/>
+            ${drawMimi(245, 218, 1.12, 'happy', false)}
+            ${drawMomo(395, 218, 1.12, 'happy', false)}
+          </svg>
+        `
+      },
+      // HALAMAN 12
+      {
+        pageNo: 12,
+        title: 'Halaman 12: Pesan Moral untuk Kita Semua',
+        isMoralEnd: true,
+        narration: 'Halaman dua belas. Pesan Moral untuk Kita Semua. Kebersihan adalah tanggung jawab kita bersama. Ayo biasakan: Satu, membuang sampah pada tempatnya. Dua, membersihkan rumah dan halaman. Tiga, menjaga kebersihan sungai. Empat, mengurangi penggunaan plastik sekali pakai. Lima, melakukan kerja bakti. Enam, menyayangi lingkungan. Lingkungan bersih, hidup sehat, hati senang! Dikembangkan oleh Erik Kantona, S.Pd., UPTD SDN 2 Sukamarga.',
+        text: `
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 sm:p-4 text-left">
+            <p class="font-display font-bold text-emerald-700 text-base sm:text-lg text-center mb-2">
+              "KEBERSIHAN ADALAH TANGGUNG JAWAB KITA BERSAMA."
+            </p>
+            <p class="font-bold text-slate-800 text-xs sm:text-sm mb-1">Ayo biasakan setiap hari:</p>
+            <ol class="list-decimal list-inside text-xs sm:text-sm font-semibold text-slate-700 space-y-0.5">
+              <li>Membuang sampah pada tempatnya.</li>
+              <li>Membersihkan rumah dan halaman.</li>
+              <li>Menjaga kebersihan sungai.</li>
+              <li>Mengurangi penggunaan plastik sekali pakai.</li>
+              <li>Melakukan kerja bakti.</li>
+              <li>Menyayangi lingkungan.</li>
+            </ol>
+            <p class="font-display font-bold text-blue-700 text-sm sm:text-base text-center mt-2.5 bg-blue-100 py-1.5 rounded-xl">
+              ✨ LINGKUNGAN BERSIH, HIDUP SEHAT, HATI SENANG! ✨
+            </p>
+          </div>
+        `,
+        dialog: '👨‍🏫 Dikembangkan oleh: <strong>Erik Kantona, S.Pd.</strong> — <strong>UPTD SDN 2 Sukamarga</strong>',
+        moral: 'Terima kasih sudah membaca Petualangan Mimi dan Momo!',
+        svg: `
+          <svg viewBox="0 0 640 360" class="w-full h-full">
+            ${drawParkBackdrop(true)}
+            ${drawMimi(245, 218, 1.15, 'happy', false)}
+            ${drawMomo(395, 218, 1.15, 'happy', false)}
+          </svg>
+        `
+      }
+    ];
+
+    /* ===========================================================
+       3. LOGIKA NAVIGASI HALAMAN & RENDER TAMPILAN
+       =========================================================== */
+    let currentPage = 0;
+    let autoVoice = true;
+
+    function renderPage(idx) {
+      currentPage = idx;
+      const page = STORY_PAGES[idx];
+      const container = document.getElementById('book-container');
+
+      // Reset animasi halaman
+      container.classList.remove('page-animate');
+      void container.offsetWidth;
+      container.classList.add('page-animate');
+
+      if (page.isCover) {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+            <!-- Ilustrasi Sampul Besar -->
+            <div class="lg:col-span-7 bg-sky-100 relative aspect-video lg:aspect-auto lg:h-[440px] overflow-hidden border-b-4 lg:border-b-0 lg:border-r-4 border-sky-300">
+              ${page.svg}
+            </div>
+            <!-- Judul & Tombol Mulai Membaca -->
+            <div class="lg:col-span-5 p-6 sm:p-8 text-center lg:text-left flex flex-col justify-between h-full bg-gradient-to-br from-white via-blue-50/40 to-emerald-50/50">
+              <div>
+                <span class="inline-block bg-amber-300 text-slate-900 font-extrabold text-[11px] px-3 py-1 rounded-full mb-3 border border-amber-500">
+                  ${page.badge}
+                </span>
+                <h1 class="font-display text-3xl sm:text-4xl font-extrabold text-blue-700 leading-tight mb-2">
+                  ${page.title}
+                </h1>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-emerald-600 mb-4">
+                  "${page.subtitle}"
+                </h2>
+                <p class="text-sm text-slate-600 leading-relaxed mb-5">
+                  Ikuti kisah seru <strong>Mimi</strong> siswi SD yang rajin dan <strong>Momo</strong> sahabatnya yang ceria dalam menjaga keindahan taman, sungai, dan sekolah!
+                </p>
+              </div>
+              <div class="space-y-3">
+                <button onclick="nextPage()" class="btn-storybook w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-display font-bold text-lg sm:text-xl py-3.5 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+                  <span>📖</span><span>MULAI MEMBACA</span>
+                </button>
+                <div class="text-xs text-slate-500 border-t border-slate-200 pt-2.5 flex justify-between">
+                  <span>Pengembang: <strong>Erik Kantona, S.Pd.</strong></span>
+                  <span><strong>UPTD SDN 2 Sukamarga</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            <!-- Ilustrasi Besar 16:9 -->
+            <div class="lg:col-span-7 bg-sky-100 relative aspect-video lg:aspect-auto lg:min-h-[430px] overflow-hidden border-b-4 lg:border-b-0 lg:border-r-4 border-sky-300">
+              ${page.svg}
+              <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3.5 py-1 rounded-full border-2 border-blue-400 font-display font-bold text-xs sm:text-sm text-blue-800 shadow">
+                Halaman ${page.pageNo} / 12
+              </div>
+            </div>
+
+            <!-- Narasi Cerita & Dialog -->
+            <div class="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between bg-gradient-to-b from-white to-amber-50/30">
+              <div>
+                <h2 class="font-display text-xl sm:text-2xl font-bold text-blue-800 mb-3 pb-2 border-b-2 border-blue-100">
+                  ${page.title}
+                </h2>
+                <div class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4">
+                  ${page.text}
+                </div>
+                <div class="bg-sky-50 border-l-4 border-sky-500 rounded-r-2xl p-3 text-xs sm:text-sm font-bold text-slate-800 mb-3">
+                  ${page.dialog}
+                </div>
+              </div>
+
+              <!-- Pesan Karakter -->
+              <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs font-extrabold text-emerald-800">
+                <span>🌟</span>
+                <span>${page.moral}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Perbarui Indikator & Tombol Bawah
+      document.getElementById('page-indicator').textContent = page.isCover
+        ? 'Sampul Buku'
+        : `Halaman ${page.pageNo} dari 12`;
+
+      document.getElementById('btn-prev').disabled = idx === 0;
+      const nextBtn = document.getElementById('btn-next');
+      const nextLabel = document.getElementById('next-btn-label');
+
+      if (idx === 0) {
+        nextBtn.disabled = false;
+        nextLabel.textContent = 'Mulai Membaca';
+      } else if (idx === STORY_PAGES.length - 1) {
+        nextBtn.disabled = false;
+        nextLabel.textContent = 'Baca Lagi dari Awal';
+      } else {
+        nextBtn.disabled = false;
+        nextLabel.textContent = 'Selanjutnya';
+      }
+
+      renderDots();
+
+      if (autoVoice && idx > 0) {
+        readCurrentPage();
+      }
+    }
+
+    function renderDots() {
+      const dotsEl = document.getElementById('page-dots');
+      dotsEl.innerHTML = STORY_PAGES.map((p, idx) => {
+        const active = idx === currentPage;
+        return `
+          <button onclick="goToPage(${idx})" title="${p.isCover ? 'Sampul' : 'Halaman ' + p.pageNo}" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full font-display font-bold text-xs transition cursor-pointer ${
+            active
+              ? 'bg-blue-600 text-white scale-110 shadow'
+              : 'bg-slate-200 hover:bg-blue-200 text-slate-700'
+          }">
+            ${p.isCover ? '🏠' : p.pageNo}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goToPage(idx) {
+      playPageFlipSound();
+      renderPage(idx);
+    }
+
+    function prevPage() {
+      if (currentPage > 0) {
+        goToPage(currentPage - 1);
+      }
+    }
+
+    function nextPage() {
+      if (currentPage < STORY_PAGES.length - 1) {
+        goToPage(currentPage + 1);
+      } else {
+        goToPage(0);
+      }
+    }
+
+    /* ===========================================================
+       4. FITUR NARASI SUARA (Web Speech API) & MUSIK LATAR
+       =========================================================== */
+    function readCurrentPage() {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(STORY_PAGES[currentPage].narration);
+        utter.lang = 'id-ID';
+        utter.rate = 0.95;
+        utter.pitch = 1.12;
+        const voices = window.speechSynthesis.getVoices();
+        const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('id'));
+        if (idVoice) utter.voice = idVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function toggleAutoVoice() {
+      autoVoice = !autoVoice;
+      const icon = document.getElementById('auto-voice-icon');
+      const txt = document.getElementById('auto-voice-text');
+      const btn = document.getElementById('btn-auto-voice');
+      if (autoVoice) {
+        icon.textContent = '🗣️';
+        if (txt) txt.textContent = 'Auto Baca: ON';
+        btn.classList.replace('bg-slate-400', 'bg-emerald-500');
+        readCurrentPage();
+      } else {
+        icon.textContent = '🔇';
+        if (txt) txt.textContent = 'Auto Baca: OFF';
+        btn.classList.replace('bg-emerald-500', 'bg-slate-400');
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    // Efek Suara Membalik Halaman & Musik Latar Lembut (Web Audio API)
+    let audioCtx = null;
+    let musicOn = false;
+    let bgTimer = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playPageFlipSound() {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.11);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } catch (e) {}
+    }
+
+    function toggleMusic() {
+      initAudio();
+      musicOn = !musicOn;
+      const btn = document.getElementById('btn-music');
+      const icon = document.getElementById('music-icon');
+
+      if (musicOn) {
+        btn.classList.replace('bg-purple-600', 'bg-emerald-600');
+        icon.textContent = '🎶';
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+        let step = 0;
+        bgTimer = setInterval(() => {
+          if (!musicOn || !audioCtx) return;
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(notes[step % notes.length], now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.45);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+          step++;
+        }, 480);
+      } else {
+        btn.classList.replace('bg-emerald-600', 'bg-purple-600');
+        icon.textContent = '🎵';
+        if (bgTimer) clearInterval(bgTimer);
+      }
+    }
+
+    // Navigasi Keyboard (Panah Kiri / Kanan)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowLeft') prevPage();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+      renderPage(0);
+    });
+  </script>
+</body>
+</html>
